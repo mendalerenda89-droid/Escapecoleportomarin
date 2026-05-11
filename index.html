@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>El Laberinto de los Sentimientos — Escape Room</title>
+<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=DM+Sans:wght@300;400;500&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #07070f;
+    --bg2: #0f0f1c;
+    --border: #1e1e32;
+    --text: #ede9f8;
+    --text-dim: #8888b0;
+    --text-muted: #44445a;
+    --love: #e84393;
+    --joy: #f5c842;
+    --accent: #c084fc;
+    --accent-dim: #5b21b6;
+    --surprise: #00c4a7;
+    --green: #22c55e;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow-x: hidden;
+  }
+
+  /* fondo animado */
+  .bg-orbs {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0;
+    animation: orbFloat 12s ease-in-out infinite;
+  }
+  .orb1 { width: 500px; height: 500px; background: var(--love); top: -15%; left: -10%; animation-delay: 0s; }
+  .orb2 { width: 400px; height: 400px; background: var(--accent); bottom: -10%; right: -8%; animation-delay: 3s; }
+  .orb3 { width: 300px; height: 300px; background: var(--joy); top: 40%; left: 30%; animation-delay: 6s; }
+  @keyframes orbFloat {
+    0%,100% { opacity: 0.04; transform: translate(0,0) scale(1); }
+    50% { opacity: 0.08; transform: translate(20px, -20px) scale(1.05); }
+  }
+
+  /* partículas emoji */
+  .particles {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .particle {
+    position: absolute;
+    font-size: 18px;
+    opacity: 0;
+    animation: particleDrift linear infinite;
+  }
+  @keyframes particleDrift {
+    0%   { opacity: 0; transform: translateY(100vh) rotate(0deg); }
+    10%  { opacity: 0.4; }
+    90%  { opacity: 0.4; }
+    100% { opacity: 0; transform: translateY(-10vh) rotate(360deg); }
+  }
+
+  /* contenido */
+  .wrap {
+    position: relative;
+    z-index: 1;
+    width: min(700px, 92vw);
+    padding: 40px 0 60px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+
+  /* cabecera */
+  .eyebrow {
+    font-size: 10px;
+    letter-spacing: 5px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    animation: fadeUp 0.8s ease both;
+  }
+
+  .titulo {
+    font-family: 'Abril Fatface', serif;
+    font-size: clamp(36px, 9vw, 76px);
+    text-align: center;
+    line-height: 1.05;
+    margin-bottom: 6px;
+    background: linear-gradient(135deg, var(--love) 0%, var(--accent) 50%, var(--joy) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: fadeUp 0.8s 0.1s ease both;
+  }
+
+  .subtitulo {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: clamp(13px, 2.2vw, 17px);
+    color: var(--text-dim);
+    text-align: center;
+    margin-bottom: 48px;
+    animation: fadeUp 0.8s 0.2s ease both;
+  }
+
+  /* separador */
+  .sep {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 48px;
+    animation: fadeUp 0.8s 0.25s ease both;
+    width: 100%;
+    max-width: 380px;
+  }
+  .sep-line { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--border), transparent); }
+  .sep-emojis { display: flex; gap: 6px; font-size: 16px; }
+
+  /* tarjetas */
+  .cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    width: 100%;
+    margin-bottom: 40px;
+  }
+  @media(max-width: 500px) { .cards { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px 28px 28px;
+    text-decoration: none;
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    cursor: pointer;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.3s;
+    border-radius: 16px;
+  }
+  .card-player::before { background: radial-gradient(ellipse at 0% 0%, rgba(232,67,147,0.12) 0%, transparent 60%); }
+  .card-master::before { background: radial-gradient(ellipse at 100% 0%, rgba(192,132,252,0.12) 0%, transparent 60%); }
+  .card:hover { transform: translateY(-4px); box-shadow: 0 16px 40px rgba(0,0,0,0.4); }
+  .card-player:hover { border-color: rgba(232,67,147,0.5); }
+  .card-master:hover { border-color: rgba(192,132,252,0.5); }
+  .card:hover::before { opacity: 1; }
+
+  /* top stripe */
+  .card::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    border-radius: 16px 16px 0 0;
+    transition: opacity 0.3s;
+  }
+  .card-player::after { background: linear-gradient(90deg, var(--love), #ff6eb4); }
+  .card-master::after { background: linear-gradient(90deg, var(--accent-dim), var(--accent)); }
+
+  .card-icon {
+    font-size: 36px;
+    margin-bottom: 4px;
+    display: block;
+    transition: transform 0.3s ease;
+  }
+  .card:hover .card-icon { transform: scale(1.15) rotate(-5deg); }
+
+  .card-tag {
+    font-size: 9px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-weight: 500;
+  }
+  .card-player .card-tag { background: rgba(232,67,147,0.12); color: var(--love); border: 1px solid rgba(232,67,147,0.25); }
+  .card-master .card-tag { background: rgba(192,132,252,0.12); color: var(--accent); border: 1px solid rgba(192,132,252,0.25); }
+
+  .card-titulo {
+    font-family: 'Abril Fatface', serif;
+    font-size: clamp(20px, 3.5vw, 26px);
+    line-height: 1.1;
+  }
+  .card-player .card-titulo { color: var(--love); }
+  .card-master .card-titulo { color: var(--accent); }
+
+  .card-desc {
+    font-size: 13px;
+    color: var(--text-dim);
+    line-height: 1.6;
+    font-style: italic;
+  }
+
+  .card-btn {
+    margin-top: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    padding: 8px 16px;
+    border-radius: 8px;
+    transition: all 0.2s;
+  }
+  .card-player .card-btn { background: rgba(232,67,147,0.15); color: var(--love); }
+  .card-player:hover .card-btn { background: rgba(232,67,147,0.25); }
+  .card-master .card-btn { background: rgba(192,132,252,0.15); color: var(--accent); }
+  .card-master:hover .card-btn { background: rgba(192,132,252,0.25); }
+
+  /* info pills */
+  .info-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 40px;
+    animation: fadeUp 0.8s 0.5s ease both;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    padding: 6px 14px;
+    border-radius: 20px;
+    letter-spacing: 0.3px;
+  }
+  .pill span { font-size: 14px; }
+
+  /* instrucciones */
+  .instrucciones {
+    width: 100%;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px 26px;
+    animation: fadeUp 0.8s 0.55s ease both;
+  }
+  .inst-titulo {
+    font-size: 9px;
+    letter-spacing: 4px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .inst-titulo::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+  .inst-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .inst-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 13px;
+    color: var(--text-dim);
+    line-height: 1.5;
+  }
+  .inst-num {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--border);
+    color: var(--text-muted);
+    font-size: 10px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* pie */
+  .pie {
+    margin-top: 40px;
+    text-align: center;
+    animation: fadeUp 0.8s 0.7s ease both;
+  }
+  .pie p { font-size: 11px; color: var(--text-muted); letter-spacing: 1px; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* animaciones de entrada escalonada de las cards */
+  .card-player { animation: fadeUp 0.8s 0.35s ease both; }
+  .card-master { animation: fadeUp 0.8s 0.45s ease both; }
+</style>
+</head>
+<body>
+
+<!-- Fondo -->
+<div class="bg-orbs">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+</div>
+<div class="particles" id="particles"></div>
+
+<div class="wrap">
+
+  <div class="eyebrow">Escape Room · Sistema de juego</div>
+
+  <div class="titulo">El Laberinto<br>de los Sentimientos</div>
+
+  <div class="subtitulo">Nueve pruebas. Nueve emociones. Una sola salida.</div>
+
+  <div class="sep">
+    <div class="sep-line"></div>
+    <div class="sep-emojis">❤️ 😊 😢 😡 😨 😲 😌 🤢 🥰</div>
+    <div class="sep-line"></div>
+  </div>
+
+  <!-- TARJETAS -->
+  <div class="cards">
+    <a class="card card-player" href="jugador.html">
+      <span class="card-icon">🎮</span>
+      <div class="card-tag">Jugadores</div>
+      <div class="card-titulo">Panel del Jugador</div>
+      <div class="card-desc">Tablet de juego. Abrir en el dispositivo que usarán los participantes dentro de la sala.</div>
+      <div class="card-btn">Abrir panel →</div>
+    </a>
+
+    <a class="card card-master" href="maestro.html">
+      <span class="card-icon">🎭</span>
+      <div class="card-tag">Game Master</div>
+      <div class="card-titulo">Panel Maestro</div>
+      <div class="card-desc">Control del juego. Iniciar partida, ajustar tiempo, enviar pistas y configurar respuestas.</div>
+      <div class="card-btn">Abrir panel →</div>
+    </a>
+  </div>
+
+  <!-- PILLS INFO -->
+  <div class="info-row">
+    <div class="pill"><span>⏱</span> 45 minutos</div>
+    <div class="pill"><span>🧩</span> 9 pruebas</div>
+    <div class="pill"><span>🔒</span> Bloqueo por intentos</div>
+    <div class="pill"><span>🔥</span> Sincronización en tiempo real</div>
+  </div>
+
+  <!-- INSTRUCCIONES -->
+  <div class="instrucciones">
+    <div class="inst-titulo">Cómo usar</div>
+    <div class="inst-lista">
+      <div class="inst-item">
+        <div class="inst-num">1</div>
+        <div>Abre el <strong style="color:var(--accent)">Panel Maestro</strong> en tu dispositivo (móvil o PC). Configura las respuestas de cada prueba y el código final según tu sala física.</div>
+      </div>
+      <div class="inst-item">
+        <div class="inst-num">2</div>
+        <div>Abre el <strong style="color:var(--love)">Panel del Jugador</strong> en la tablet o dispositivo de la sala. Espera en pantalla de inicio automáticamente.</div>
+      </div>
+      <div class="inst-item">
+        <div class="inst-num">3</div>
+        <div>Pulsa <strong style="color:var(--green)">▶ Iniciar</strong> en el Panel Maestro cuando los jugadores estén listos. El cronómetro arranca y el juego aparece al instante en la tablet.</div>
+      </div>
+      <div class="inst-item">
+        <div class="inst-num">4</div>
+        <div>Los jugadores fallan 3 veces una prueba → esa prueba se bloquea 1 minuto. Pueden seguir con las demás mientras esperan.</div>
+      </div>
+      <div class="inst-item">
+        <div class="inst-num">5</div>
+        <div>Al superar las 9 pruebas aparece el <strong style="color:var(--love)">código final</strong> en pantalla. Los jugadores deben mostrártelo para completar la aventura.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pie">
+    <p>El Laberinto de los Sentimientos &nbsp;·&nbsp; Escape Room</p>
+  </div>
+
+</div>
+
+<script>
+  // Partículas flotantes de emojis
+  const emojis = ['❤️','😊','😢','😡','😨','😲','😌','🤢','🥰','✨','💫','🌟'];
+  const container = document.getElementById('particles');
+  for(let i = 0; i < 18; i++){
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    p.style.cssText = `
+      left: ${Math.random() * 100}%;
+      animation-duration: ${10 + Math.random() * 16}s;
+      animation-delay: ${Math.random() * 12}s;
+      font-size: ${12 + Math.random() * 14}px;
+    `;
+    container.appendChild(p);
+  }
+</script>
+</body>
+</html>
