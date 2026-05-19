@@ -181,6 +181,7 @@ tbody td{padding:11px 12px;font-size:13px;vertical-align:middle;}
 .edit-num{font-size:9px;letter-spacing:1px;color:var(--text-muted);}
 .edit-input{width:100%;background:var(--bg);border:1px solid var(--border-lt);padding:8px 11px;font-family:'Abril Fatface',serif;font-size:16px;color:var(--text);letter-spacing:3px;text-transform:uppercase;outline:none;border-radius:5px;transition:border-color 0.2s;text-align:center;}
 .edit-input:focus{border-color:var(--accent-dim);}
+textarea.edit-input{letter-spacing:1px;text-transform:none;text-align:left;font-family:'DM Sans',sans-serif;font-size:15px;resize:vertical;line-height:1.6;}
 .edit-nota{font-size:10px;color:var(--text-muted);font-style:italic;margin-top:5px;}
 .btn-guardar-resp{width:100%;margin-top:14px;background:var(--accent-dim);color:var(--text);border:none;padding:10px;border-radius:6px;font-family:'DM Sans',sans-serif;font-size:11px;letter-spacing:1px;cursor:pointer;transition:all 0.2s;}
 .btn-guardar-resp:hover{background:var(--accent);}
@@ -254,17 +255,6 @@ tbody td{padding:11px 12px;font-size:13px;vertical-align:middle;}
             <button class="btn-t resta" id="bm1" onclick="ajustarTiempo(-1)" disabled>−1'</button>
             <button class="btn-t resta" id="bm2" onclick="ajustarTiempo(-2)" disabled>−2'</button>
             <button class="btn-t resta" id="bm5" onclick="ajustarTiempo(-5)" disabled>−5'</button>
-          </div>
-        </div>
-        <div class="tiempo-ajuste" style="margin-top:8px;">
-          <div class="tiempo-label">🎵 Volumen música</div>
-          <div style="display:flex;align-items:center;gap:8px;justify-content:center;">
-            <span style="font-size:11px;color:var(--text-muted)">🔈</span>
-            <input type="range" id="vol-slider" min="0" max="100" value="50"
-              style="flex:1;max-width:140px;accent-color:var(--accent);cursor:pointer;"
-              oninput="bgAudio.volume=this.value/100;document.getElementById('vol-val').textContent=this.value+'%'">
-            <span style="font-size:11px;color:var(--text-muted)">🔊</span>
-            <span id="vol-val" style="font-size:10px;color:var(--text-muted);min-width:28px;">50%</span>
           </div>
         </div>
       </div>
@@ -443,20 +433,6 @@ function iniciarCronoM(){
 }
 
 // ── Controles ──
-// ── Música de fondo ──
-const bgAudio=new Audio('musica.m4a');
-bgAudio.loop=true;
-bgAudio.volume=0.5;
-
-function musicaPlay(){
-  bgAudio.currentTime=0;
-  bgAudio.play().catch(()=>{});
-}
-function musicaStop(){
-  bgAudio.pause();
-  bgAudio.currentTime=0;
-}
-
 window.iniciarPartida=async function(){
   if(!db){alert('Firebase no conectado.');return;}
   const ts=Date.now();
@@ -464,7 +440,6 @@ window.iniciarPartida=async function(){
   await guardar({activo:true,pausado:false,tiempo_agotado:false,inicio_ms:ts,resueltas:[],intentosPorPrueba:{},total_resueltas:0,mensaje_maestro:'',mensaje_ts:0});
   iniciarCronoM();
   actualizarControles();
-  musicaPlay();
   addLog('info','<strong>Partida iniciada</strong> por el Game Master.');
 };
 
@@ -494,7 +469,6 @@ window.resetearPartida=async function(){
   document.getElementById('crono-fill').className='crono-fill';
   actualizarControles();
   await guardar({activo:false,pausado:false,tiempo_agotado:false,inicio_ms:null,resueltas:[],intentosPorPrueba:{},total_resueltas:0,mensaje_maestro:'',mensaje_ts:0});
-  musicaStop();
   addLog('info','<strong>Partida reiniciada</strong>.');
 };
 
@@ -570,12 +544,11 @@ function renderEditCards(){
         <div class="edit-titulo">Revelación Final — El código secreto</div>
       </div>
     </div>
-    <input class="edit-input" id="resp-final" type="text" maxlength="20"
-      value="${codigoFinal}"
-      placeholder="CORAZÓN"
-      style="border-color:rgba(232,67,147,0.5);font-size:20px;letter-spacing:6px;"
-      oninput="codigoFinal=this.value.toUpperCase();this.value=this.value.toUpperCase();">
-    <div class="edit-nota">Este código aparece en la pantalla del jugador cuando supera las 9 pruebas. Úsalo como contraseña física o acción final.</div>`;
+    <textarea class="edit-input" id="resp-final" maxlength="300" rows="3"
+      placeholder="Escribe aquí la frase o mensaje final..."
+      style="border-color:rgba(232,67,147,0.5);font-size:16px;letter-spacing:1px;resize:vertical;line-height:1.5;height:auto;text-transform:none;"
+      oninput="codigoFinal=this.value;">${codigoFinal}</textarea>
+    <div class="edit-nota">Este mensaje aparece en la pantalla del jugador cuando supera las 9 pruebas. Puede ser una frase larga, instrucción o contraseña final (máx. 300 caracteres).</div>`;
   grid.appendChild(cardFinal);
 }
 
@@ -586,7 +559,7 @@ window.guardarRespuestas=async function(){
     if(inp){ resp[p.id]=inp.value.trim().toUpperCase(); p.respuesta=resp[p.id]; }
   });
   const inpFinal=document.getElementById('resp-final');
-  if(inpFinal) codigoFinal=inpFinal.value.trim().toUpperCase();
+  if(inpFinal) codigoFinal=inpFinal.value.trim();
   await guardar({respuestas:resp, codigo_final:codigoFinal});
   const ok=document.getElementById('edit-ok'); ok.classList.add('show');
   setTimeout(()=>ok.classList.remove('show'),2500);
